@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f4ef">
+  <title>COLMI Ring WebBLE Console | Aegis Wand</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --panel: #fffdf9;
+      --panel-strong: #f0e8dc;
+      --ink: #2e2b26;
+      --muted: #776f65;
+      --line: rgba(46, 43, 38, 0.14);
+      --accent: #1f7a65;
+      --accent-strong: #155746;
+      --warn: #a35b1d;
+      --bad: #9a332f;
+      --good: #1f7a65;
+      --code: #171512;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 244, 239, 0.94);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(10px);
+    }
+
+    .bar,
+    main {
+      width: min(1120px, calc(100vw - 32px));
+      margin: 0 auto;
+    }
+
+    .bar {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 2px;
+    }
+
+    .brand a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    main {
+      padding: 28px 0 40px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .panel,
+    .metric,
+    .log,
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .intro {
+      display: grid;
+      align-content: center;
+      gap: 14px;
+      min-height: 240px;
+    }
+
+    .intro p,
+    .note {
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .status-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--bg);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .badge.good {
+      color: var(--good);
+      border-color: rgba(31, 122, 101, 0.32);
+      background: rgba(31, 122, 101, 0.08);
+    }
+
+    .badge.bad {
+      color: var(--bad);
+      border-color: rgba(154, 51, 47, 0.28);
+      background: rgba(154, 51, 47, 0.08);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid rgba(31, 122, 101, 0.24);
+      background: var(--accent);
+      color: white;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    button.warn {
+      background: var(--warn);
+      border-color: rgba(163, 91, 29, 0.3);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    input,
+    select {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--panel);
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .fusion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      padding: 14px;
+      min-height: 98px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      font-size: 26px;
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .command-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline input {
+      flex: 1 1 240px;
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .raw-row {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 8px;
+    }
+
+    .log {
+      min-height: 260px;
+      max-height: 420px;
+      overflow: auto;
+      padding: 12px;
+      background: var(--code);
+      color: #f0ede6;
+      font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      background: var(--panel-strong);
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 16px;
+    }
+
+    code {
+      background: rgba(46, 43, 38, 0.08);
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+
+    footer {
+      color: var(--muted);
+      padding: 8px 0 40px;
+      width: min(1120px, calc(100vw - 32px));
+      margin: 0 auto;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: var(--accent-strong);
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .fusion-grid,
+      .setting-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .bar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .raw-row {
+        grid-template-columns: 1fr;
+      }
+
+      .fusion-grid,
+      .setting-grid {
+        grid-template-columns: 1fr;
+      }
+
+      button,
+      input,
+      select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <a href="./">Aegis Wand</a>
+        <h1>COLMI Ring WebBLE Console</h1>
+      </div>
+      <span id="supportBadge" class="badge">Checking browser</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="panel intro">
+        <p class="note">For COLMI R02/R06/R10 family rings that use the QRing-compatible BLE UART protocol. Web Bluetooth requires Chrome or Edge on desktop or Android, and a secure origin such as HTTPS or localhost.</p>
+        <div class="controls">
+          <button id="connectBtn">Connect ring</button>
+          <button id="disconnectBtn" class="secondary" disabled>Disconnect</button>
+        </div>
+      </div>
+
+      <div class="panel status-panel">
+        <div class="status-line">
+          <strong>Connection</strong>
+          <span id="connectionBadge" class="badge">Idle</span>
+        </div>
+        <p id="deviceName" class="note">No ring selected.</p>
+        <div class="controls">
+          <button id="batteryBtn" disabled>Battery</button>
+          <button id="timeBtn" class="secondary" disabled>Sync UTC time</button>
+          <button id="blinkBtn" class="secondary" disabled>Identify</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="metric">
+        <span>Battery</span>
+        <strong id="batteryMetric">--</strong>
+      </div>
+      <div class="metric">
+        <span>Charging</span>
+        <strong id="chargingMetric">--</strong>
+      </div>
+      <div class="metric">
+        <span>Heart rate</span>
+        <strong id="heartMetric">--</strong>
+      </div>
+      <div class="metric">
+        <span>SPO2</span>
+        <strong id="spo2Metric">--</strong>
+      </div>
+      <div class="metric">
+        <span>RSSI</span>
+        <strong id="rssiMetric">--</strong>
+      </div>
+      <div class="metric">
+        <span>RSSI range</span>
+        <strong id="rangeMetric">--</strong>
+      </div>
+      <div class="metric">
+        <span>IMU accel</span>
+        <strong id="imuMetric">--</strong>
+      </div>
+      <div class="metric">
+        <span>Kalman range</span>
+        <strong id="kalmanMetric">--</strong>
+      </div>
+    </section>
+
+    <section class="workbench">
+      <div class="panel command-grid">
+        <h2>Commands</h2>
+
+        <div>
+          <h3>Realtime sensor</h3>
+          <div class="inline">
+            <select id="readingType" disabled>
+              <option value="1">Heart rate</option>
+              <option value="3">SPO2</option>
+              <option value="10">HRV</option>
+              <option value="8">Pressure</option>
+            </select>
+            <button id="startRealtimeBtn" disabled>Start</button>
+            <button id="stopRealtimeBtn" class="warn" disabled>Stop</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Steps</h3>
+          <div class="inline">
+            <select id="dayOffset" disabled>
+              <option value="0">Today</option>
+              <option value="1">Yesterday</option>
+              <option value="2">2 days ago</option>
+              <option value="3">3 days ago</option>
+              <option value="4">4 days ago</option>
+              <option value="5">5 days ago</option>
+              <option value="6">6 days ago</option>
+            </select>
+            <button id="stepsBtn" disabled>Fetch steps</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Raw packet</h3>
+          <div class="raw-row">
+            <input id="rawCommand" inputmode="numeric" placeholder="Command" disabled>
+            <input id="rawPayload" placeholder="Payload hex, max 14 bytes" disabled>
+            <button id="rawBtn" disabled>Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h2>Packet Log</h2>
+        <div id="log" class="log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="panel command-grid">
+      <h2>RSSI + IMU Fusion</h2>
+      <p class="note">RSSI comes from BLE advertisements when the browser exposes <code>watchAdvertisements()</code>. IMU parsing is configurable because the R02 family accelerometer is confirmed for steps, but a public raw accelerometer command is not settled.</p>
+
+      <div class="fusion-grid">
+        <div>
+          <h3>Advertisement RSSI</h3>
+          <div class="inline">
+            <button id="watchAdsBtn" disabled>Watch RSSI</button>
+            <button id="resetFusionBtn" class="secondary">Reset filter</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>Ring motion modes</h3>
+          <div class="inline">
+            <button id="rawImuOnBtn" disabled>Raw IMU on</button>
+            <button id="rawImuOffBtn" class="secondary" disabled>Raw IMU off</button>
+            <button id="cameraOnBtn" class="secondary" disabled>Camera gesture on</button>
+            <button id="cameraOffBtn" class="secondary" disabled>Camera gesture off</button>
+          </div>
+        </div>
+
+        <div>
+          <h3>RSSI model</h3>
+          <div class="setting-grid">
+            <input id="txPower" type="number" value="-59" step="1" title="RSSI at 1 meter">
+            <input id="pathLoss" type="number" value="2.2" step="0.1" min="1" title="Path loss exponent">
+            <input id="rssiVariance" type="number" value="1.8" step="0.1" min="0.1" title="RSSI measurement variance">
+            <input id="processNoise" type="number" value="0.8" step="0.1" min="0.01" title="Acceleration process noise">
+          </div>
+        </div>
+
+        <div>
+          <h3>Fallback IMU parser</h3>
+          <div class="setting-grid">
+            <input id="imuCommand" inputmode="numeric" placeholder="Response cmd">
+            <input id="imuOffset" type="number" value="1" min="1" max="9" title="First int16 offset">
+            <input id="imuScale" type="number" value="16384" min="1" title="LSB per g">
+            <select id="imuAxis">
+              <option value="mag">Magnitude</option>
+              <option value="x">X axis</option>
+              <option value="y">Y axis</option>
+              <option value="z">Z axis</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Step Blocks</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>UTC time</th>
+              <th>Steps</th>
+              <th>Distance</th>
+              <th>Calories</th>
+            </tr>
+          </thead>
+          <tbody id="stepsBody">
+            <tr><td colspan="4" class="empty">No step blocks loaded.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Protocol references:
+    <a href="https://github.com/tahnok/colmi_r02_client">tahnok/colmi_r02_client</a>
+    <a href="https://colmi.puxtril.com/commands/">Colmi BLE API</a>,
+    and
+    <a href="https://github.com/mrfloydst/smartringmidi">smartringmidi</a>.
+  </footer>
+
+  <script>
+    const UART_SERVICE_UUID = "6e40fff0-b5a3-f393-e0a9-e50e24dcca9e";
+    const UART_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const UART_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    const DEVICE_INFO_UUID = "0000180a-0000-1000-8000-00805f9b34fb";
+    const DEVICE_HW_UUID = "00002a27-0000-1000-8000-00805f9b34fb";
+    const DEVICE_FW_UUID = "00002a26-0000-1000-8000-00805f9b34fb";
+
+    const CMD_SET_TIME = 1;
+    const CMD_BATTERY = 3;
+    const CMD_BLINK_TWICE = 16;
+    const CMD_STEPS = 67;
+    const CMD_START_REALTIME = 105;
+    const CMD_STOP_REALTIME = 106;
+    const CMD_RAW_DATA = 0xa1;
+
+    const REALTIME_NAMES = {
+      1: "Heart rate",
+      3: "SPO2",
+      8: "Pressure",
+      10: "HRV"
+    };
+
+    const state = {
+      device: null,
+      server: null,
+      rx: null,
+      tx: null,
+      activeReading: null,
+      stepParser: null,
+      watchingAdvertisements: false,
+      kalman: makeKalman(),
+      lastPredictAt: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const controls = [
+      "batteryBtn", "timeBtn", "blinkBtn", "readingType", "startRealtimeBtn",
+      "dayOffset", "stepsBtn", "rawCommand", "rawPayload", "rawBtn", "watchAdsBtn",
+      "rawImuOnBtn", "rawImuOffBtn", "cameraOnBtn", "cameraOffBtn"
+    ];
+
+    function setSupport() {
+      if (!navigator.bluetooth) {
+        $("supportBadge").textContent = "Web Bluetooth unavailable";
+        $("supportBadge").className = "badge bad";
+        $("connectBtn").disabled = true;
+        log("Web Bluetooth is not available in this browser.");
+        return;
+      }
+
+      if (!window.isSecureContext) {
+        $("supportBadge").textContent = "Secure origin required";
+        $("supportBadge").className = "badge bad";
+        $("connectBtn").disabled = true;
+        log("Open this page over HTTPS or localhost to use Web Bluetooth.");
+        return;
+      }
+
+      $("supportBadge").textContent = "Web Bluetooth ready";
+      $("supportBadge").className = "badge good";
+    }
+
+    function setConnected(connected) {
+      $("connectBtn").disabled = connected || !navigator.bluetooth || !window.isSecureContext;
+      $("disconnectBtn").disabled = !connected;
+      controls.forEach((id) => { $(id).disabled = !connected; });
+      $("stopRealtimeBtn").disabled = true;
+      $("watchAdsBtn").disabled = !connected || !state.device || !("watchAdvertisements" in state.device);
+      $("connectionBadge").textContent = connected ? "Connected" : "Idle";
+      $("connectionBadge").className = connected ? "badge good" : "badge";
+    }
+
+    function log(message, bytes) {
+      const line = `[${new Date().toLocaleTimeString()}] ${message}${bytes ? " " + hex(bytes) : ""}`;
+      $("log").textContent = line + "\n" + $("log").textContent;
+    }
+
+    function hex(bytes) {
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(" ");
+    }
+
+    function checksum(bytes) {
+      return bytes.reduce((sum, byte) => (sum + byte) & 0xff, 0);
+    }
+
+    function makePacket(command, payload = []) {
+      if (command < 0 || command > 255) throw new Error("Command must be 0-255.");
+      if (payload.length > 14) throw new Error("Payload must be 14 bytes or fewer.");
+
+      const packet = new Uint8Array(16);
+      packet[0] = command;
+      payload.forEach((byte, index) => { packet[index + 1] = byte; });
+      packet[15] = checksum(packet.slice(0, 15));
+      return packet;
+    }
+
+    function bcd(value) {
+      if (value < 0 || value > 99) throw new Error("BCD value out of range.");
+      return ((Math.floor(value / 10) << 4) | (value % 10)) & 0xff;
+    }
+
+    function fromBcd(value) {
+      return (((value >> 4) & 15) * 10) + (value & 15);
+    }
+
+    function int12(value) {
+      return value > 2047 ? value - 4096 : value;
+    }
+
+    function rawToG(rawValue) {
+      return (rawValue / 2048) * 4;
+    }
+
+    function intInput(id, fallback) {
+      const value = Number($(id).value);
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function makeKalman() {
+      return {
+        x: [1, 0],
+        p: [[4, 0], [0, 1]]
+      };
+    }
+
+    function resetKalman() {
+      state.kalman = makeKalman();
+      state.lastPredictAt = null;
+      $("kalmanMetric").textContent = "--";
+      log("Fusion filter reset.");
+    }
+
+    function estimateDistanceFromRssi(rssi, txPower, pathLoss) {
+      return Math.pow(10, (txPower - rssi) / (10 * pathLoss));
+    }
+
+    function predictKalman(accel) {
+      const now = performance.now();
+      const dt = state.lastPredictAt ? Math.min((now - state.lastPredictAt) / 1000, 0.5) : 0.05;
+      state.lastPredictAt = now;
+
+      const q = Math.max(intInput("processNoise", 0.8), 0.01);
+      const k = state.kalman;
+      const x0 = k.x[0] + k.x[1] * dt + 0.5 * accel * dt * dt;
+      const x1 = k.x[1] + accel * dt;
+
+      const p00 = k.p[0][0] + dt * (k.p[1][0] + k.p[0][1]) + dt * dt * k.p[1][1] + q * dt * dt * dt * dt / 4;
+      const p01 = k.p[0][1] + dt * k.p[1][1] + q * dt * dt * dt / 2;
+      const p10 = k.p[1][0] + dt * k.p[1][1] + q * dt * dt * dt / 2;
+      const p11 = k.p[1][1] + q * dt * dt;
+
+      k.x = [Math.max(0, x0), x1];
+      k.p = [[p00, p01], [p10, p11]];
+      renderKalman();
+    }
+
+    function updateKalmanDistance(distance) {
+      const r = Math.max(intInput("rssiVariance", 1.8), 0.1);
+      const k = state.kalman;
+      const innovation = distance - k.x[0];
+      const s = k.p[0][0] + r;
+      const gain0 = k.p[0][0] / s;
+      const gain1 = k.p[1][0] / s;
+
+      k.x = [
+        Math.max(0, k.x[0] + gain0 * innovation),
+        k.x[1] + gain1 * innovation
+      ];
+      k.p = [
+        [(1 - gain0) * k.p[0][0], (1 - gain0) * k.p[0][1]],
+        [k.p[1][0] - gain1 * k.p[0][0], k.p[1][1] - gain1 * k.p[0][1]]
+      ];
+      renderKalman();
+    }
+
+    function renderKalman() {
+      $("kalmanMetric").textContent = `${state.kalman.x[0].toFixed(2)} m`;
+    }
+
+    function parseHexPayload(input) {
+      const clean = input.trim().replace(/0x/gi, "").replace(/[^0-9a-f]/gi, "");
+      if (!clean) return [];
+      if (clean.length % 2 !== 0) throw new Error("Hex payload needs complete bytes.");
+
+      const bytes = [];
+      for (let i = 0; i < clean.length; i += 2) {
+        bytes.push(parseInt(clean.slice(i, i + 2), 16));
+      }
+      if (bytes.length > 14) throw new Error("Payload can contain at most 14 bytes.");
+      return bytes;
+    }
+
+    async function connect() {
+      const device = await navigator.bluetooth.requestDevice({
+        filters: [
+          { namePrefix: "R02" },
+          { namePrefix: "R03" },
+          { namePrefix: "R06" },
+          { namePrefix: "R10" },
+          { services: [UART_SERVICE_UUID] }
+        ],
+        optionalServices: [UART_SERVICE_UUID, DEVICE_INFO_UUID]
+      });
+
+      state.device = device;
+      state.device.addEventListener("gattserverdisconnected", onDisconnected);
+      $("deviceName").textContent = device.name || "Ring selected.";
+      log(`Selected ${device.name || "unnamed ring"}.`);
+
+      state.server = await device.gatt.connect();
+      const uart = await state.server.getPrimaryService(UART_SERVICE_UUID);
+      state.rx = await uart.getCharacteristic(UART_RX_CHAR_UUID);
+      state.tx = await uart.getCharacteristic(UART_TX_CHAR_UUID);
+      await state.tx.startNotifications();
+      state.tx.addEventListener("characteristicvaluechanged", onPacket);
+
+      setConnected(true);
+      log("Notifications enabled.");
+      await readDeviceInfo();
+    }
+
+    async function disconnect() {
+      if (state.device?.gatt?.connected) state.device.gatt.disconnect();
+      onDisconnected();
+    }
+
+    function onDisconnected() {
+      state.server = null;
+      state.rx = null;
+      state.tx = null;
+      state.activeReading = null;
+      state.stepParser = null;
+      state.watchingAdvertisements = false;
+      setConnected(false);
+      $("deviceName").textContent = "No ring connected.";
+      log("Disconnected.");
+    }
+
+    async function readDeviceInfo() {
+      try {
+        const service = await state.server.getPrimaryService(DEVICE_INFO_UUID);
+        const decoder = new TextDecoder();
+        const [hardware, firmware] = await Promise.all([
+          service.getCharacteristic(DEVICE_HW_UUID).then((c) => c.readValue()).then((v) => decoder.decode(v)),
+          service.getCharacteristic(DEVICE_FW_UUID).then((c) => c.readValue()).then((v) => decoder.decode(v))
+        ]);
+        $("deviceName").textContent = `${state.device.name || "Ring"} | HW ${hardware} | FW ${firmware}`;
+      } catch (error) {
+        log(`Device info unavailable: ${error.message}`);
+      }
+    }
+
+    async function sendPacket(packet, label = "TX") {
+      if (!state.rx) throw new Error("Ring is not connected.");
+      if (state.rx.writeValueWithoutResponse) {
+        await state.rx.writeValueWithoutResponse(packet);
+      } else {
+        await state.rx.writeValue(packet);
+      }
+      log(label, packet);
+    }
+
+    function onPacket(event) {
+      const packet = new Uint8Array(event.target.value.buffer.slice(0));
+      log("RX", packet);
+
+      if (packet.length !== 16) {
+        log(`Unexpected packet length: ${packet.length}`);
+        return;
+      }
+
+      if (packet[15] !== checksum(packet.slice(0, 15))) {
+        log("Checksum warning: packet CRC does not match the first 15 bytes.");
+      }
+
+      if (packet[0] === CMD_RAW_DATA && packet[1] === 3) {
+        parseRawImu(packet);
+        return;
+      }
+
+      const command = packet[0] & 0x7f;
+      const hasError = packet[0] !== CMD_RAW_DATA && (packet[0] & 0x80) !== 0;
+      if (hasError) log(`Command ${command} returned error flag.`);
+
+      if (command === CMD_BATTERY) parseBattery(packet);
+      if (command === CMD_START_REALTIME) parseRealtime(packet);
+      if (command === CMD_STEPS) parseSteps(packet);
+      parseImuCandidate(command, packet);
+    }
+
+    function parseBattery(packet) {
+      $("batteryMetric").textContent = `${packet[1]}%`;
+      $("chargingMetric").textContent = packet[2] ? "Yes" : "No";
+    }
+
+    function parseRealtime(packet) {
+      const kind = packet[1];
+      const errorCode = packet[2];
+      const value = packet[3];
+      if (errorCode) {
+        log(`${REALTIME_NAMES[kind] || "Realtime"} error ${errorCode}.`);
+        return;
+      }
+
+      if (kind === 1 && value) $("heartMetric").textContent = `${value} bpm`;
+      if (kind === 3 && value) $("spo2Metric").textContent = `${value}%`;
+      if (kind !== 1 && kind !== 3 && value) log(`${REALTIME_NAMES[kind] || "Realtime"} value ${value}.`);
+    }
+
+    function parseRawImu(packet) {
+      const rawY = int12(((packet[2] << 4) | (packet[3] & 0x0f)) & 0x0fff);
+      const rawZ = int12(((packet[4] << 4) | (packet[5] & 0x0f)) & 0x0fff);
+      const rawX = int12(((packet[6] << 4) | (packet[7] & 0x0f)) & 0x0fff);
+      const ax = rawToG(rawX);
+      const ay = rawToG(rawY);
+      const az = rawToG(rawZ);
+      const tiltX = Math.atan2(ax, Math.sqrt(ay * ay + az * az));
+      const tiltY = Math.atan2(ay, Math.sqrt(ax * ax + az * az));
+      const tiltZ = Math.atan2(az, Math.sqrt(ax * ax + ay * ay));
+      const linearAccel = (Math.sqrt(ax * ax + ay * ay + az * az) - 1) * 9.80665;
+
+      $("imuMetric").textContent = `${linearAccel.toFixed(2)} m/s2`;
+      predictKalman(linearAccel);
+      log(`Raw IMU ax=${ax.toFixed(3)}g ay=${ay.toFixed(3)}g az=${az.toFixed(3)}g tilt=${radToDeg(tiltX)},${radToDeg(tiltY)},${radToDeg(tiltZ)}deg.`);
+    }
+
+    function radToDeg(value) {
+      return (value * 180 / Math.PI).toFixed(1);
+    }
+
+    function parseImuCandidate(command, packet) {
+      const expectedCommand = $("imuCommand").value.trim();
+      if (!expectedCommand || Number(expectedCommand) !== command) return;
+
+      const offset = Math.min(Math.max(intInput("imuOffset", 1), 1), 9);
+      const scale = Math.max(intInput("imuScale", 16384), 1);
+      const view = new DataView(packet.buffer, packet.byteOffset, packet.byteLength);
+      const x = view.getInt16(offset, true) / scale;
+      const y = view.getInt16(offset + 2, true) / scale;
+      const z = view.getInt16(offset + 4, true) / scale;
+      const axis = $("imuAxis").value;
+      const gValue = axis === "x" ? x : axis === "y" ? y : axis === "z" ? z : Math.sqrt(x * x + y * y + z * z) - 1;
+      const accel = gValue * 9.80665;
+
+      $("imuMetric").textContent = `${accel.toFixed(2)} m/s2`;
+      predictKalman(accel);
+      log(`IMU parsed x=${x.toFixed(3)}g y=${y.toFixed(3)}g z=${z.toFixed(3)}g a=${accel.toFixed(2)}m/s2.`);
+    }
+
+    function resetStepParser() {
+      state.stepParser = {
+        newCalories: false,
+        rows: [],
+        index: 0
+      };
+    }
+
+    function parseSteps(packet) {
+      if (!state.stepParser) resetStepParser();
+      const parser = state.stepParser;
+
+      if (parser.index === 0 && packet[1] === 255) {
+        renderSteps([]);
+        log("No step data for that day.");
+        state.stepParser = null;
+        return;
+      }
+
+      if (parser.index === 0 && packet[1] === 240) {
+        parser.newCalories = packet[3] === 1;
+        parser.index += 1;
+        return;
+      }
+
+      const year = 2000 + fromBcd(packet[1]);
+      const month = fromBcd(packet[2]);
+      const day = fromBcd(packet[3]);
+      const timeIndex = packet[4];
+      let calories = packet[7] | (packet[8] << 8);
+      if (parser.newCalories) calories *= 10;
+      const steps = packet[9] | (packet[10] << 8);
+      const distance = packet[11] | (packet[12] << 8);
+      const hour = Math.floor(timeIndex / 4);
+      const minute = (timeIndex % 4) * 15;
+      const timestamp = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+
+      parser.rows.push({ timestamp, calories, steps, distance });
+
+      if (packet[5] === packet[6] - 1) {
+        renderSteps(parser.rows);
+        log(`Loaded ${parser.rows.length} step blocks.`);
+        state.stepParser = null;
+      } else {
+        parser.index += 1;
+      }
+    }
+
+    function renderSteps(rows) {
+      const body = $("stepsBody");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="empty">No step blocks loaded.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = rows.map((row) => `
+        <tr>
+          <td>${row.timestamp.toISOString().replace(".000Z", "Z")}</td>
+          <td>${row.steps}</td>
+          <td>${row.distance} m</td>
+          <td>${row.calories}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function readBattery() {
+      await sendPacket(makePacket(CMD_BATTERY), "Battery request");
+    }
+
+    async function syncTime() {
+      const now = new Date();
+      const payload = [
+        bcd(now.getUTCFullYear() % 2000),
+        bcd(now.getUTCMonth() + 1),
+        bcd(now.getUTCDate()),
+        bcd(now.getUTCHours()),
+        bcd(now.getUTCMinutes()),
+        bcd(now.getUTCSeconds()),
+        1
+      ];
+      await sendPacket(makePacket(CMD_SET_TIME, payload), "Set UTC time");
+    }
+
+    async function blinkTwice() {
+      await sendPacket(makePacket(CMD_BLINK_TWICE), "Identify");
+    }
+
+    async function startRealtime() {
+      const kind = Number($("readingType").value);
+      state.activeReading = kind;
+      $("startRealtimeBtn").disabled = true;
+      $("stopRealtimeBtn").disabled = false;
+      await sendPacket(makePacket(CMD_START_REALTIME, [kind, 1]), `Start ${REALTIME_NAMES[kind]}`);
+    }
+
+    async function stopRealtime() {
+      const kind = state.activeReading || Number($("readingType").value);
+      await sendPacket(makePacket(CMD_STOP_REALTIME, [kind, 0, 0]), `Stop ${REALTIME_NAMES[kind]}`);
+      state.activeReading = null;
+      $("startRealtimeBtn").disabled = false;
+      $("stopRealtimeBtn").disabled = true;
+    }
+
+    async function fetchSteps() {
+      resetStepParser();
+      const dayOffset = Number($("dayOffset").value);
+      renderSteps([]);
+      await sendPacket(makePacket(CMD_STEPS, [dayOffset, 0x0f, 0x00, 0x5f, 0x01]), "Steps request");
+    }
+
+    async function sendRaw() {
+      const command = Number($("rawCommand").value);
+      const payload = parseHexPayload($("rawPayload").value);
+      await sendPacket(makePacket(command, payload), "Raw");
+    }
+
+    async function rawImuOn() {
+      await sendPacket(makePacket(CMD_RAW_DATA, [0x04, 0x04]), "Raw IMU on");
+    }
+
+    async function rawImuOff() {
+      await sendPacket(makePacket(CMD_RAW_DATA, [0x02]), "Raw IMU off");
+    }
+
+    async function cameraGestureOn() {
+      await sendPacket(makePacket(0x02, [0x04]), "Camera gesture on");
+    }
+
+    async function cameraGestureOff() {
+      await sendPacket(makePacket(0x02, [0x06]), "Camera gesture off");
+    }
+
+    async function watchAdvertisements() {
+      if (!state.device) throw new Error("Connect to the ring before watching RSSI.");
+      if (!("watchAdvertisements" in state.device)) {
+        throw new Error("This browser does not expose watchAdvertisements().");
+      }
+
+      if (!state.watchingAdvertisements) {
+        state.device.addEventListener("advertisementreceived", onAdvertisement);
+      }
+      await state.device.watchAdvertisements();
+      state.watchingAdvertisements = true;
+      log("Watching advertisements for RSSI.");
+    }
+
+    function onAdvertisement(event) {
+      if (typeof event.rssi !== "number") return;
+
+      const txPower = typeof event.txPower === "number" ? event.txPower : intInput("txPower", -59);
+      const pathLoss = Math.max(intInput("pathLoss", 2.2), 1);
+      const distance = estimateDistanceFromRssi(event.rssi, txPower, pathLoss);
+
+      $("rssiMetric").textContent = `${event.rssi} dBm`;
+      $("rangeMetric").textContent = `${distance.toFixed(2)} m`;
+      updateKalmanDistance(distance);
+      log(`RSSI ${event.rssi} dBm, estimated ${distance.toFixed(2)} m.`);
+    }
+
+    async function guard(action) {
+      try {
+        await action();
+      } catch (error) {
+        log(error.message || String(error));
+      }
+    }
+
+    $("connectBtn").addEventListener("click", () => guard(connect));
+    $("disconnectBtn").addEventListener("click", () => guard(disconnect));
+    $("batteryBtn").addEventListener("click", () => guard(readBattery));
+    $("timeBtn").addEventListener("click", () => guard(syncTime));
+    $("blinkBtn").addEventListener("click", () => guard(blinkTwice));
+    $("startRealtimeBtn").addEventListener("click", () => guard(startRealtime));
+    $("stopRealtimeBtn").addEventListener("click", () => guard(stopRealtime));
+    $("stepsBtn").addEventListener("click", () => guard(fetchSteps));
+    $("rawBtn").addEventListener("click", () => guard(sendRaw));
+    $("rawImuOnBtn").addEventListener("click", () => guard(rawImuOn));
+    $("rawImuOffBtn").addEventListener("click", () => guard(rawImuOff));
+    $("cameraOnBtn").addEventListener("click", () => guard(cameraGestureOn));
+    $("cameraOffBtn").addEventListener("click", () => guard(cameraGestureOff));
+    $("watchAdsBtn").addEventListener("click", () => guard(watchAdvertisements));
+    $("resetFusionBtn").addEventListener("click", resetKalman);
+
+    setSupport();
+    setConnected(false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ægis Inquiry Wand — A child-safe, field-ready exploration instrument for natural inquiry. Encourages close observation, captures intentional moments, interfaces with the Ægis tablet. Montessori and Waldorf aligned.">
+  <meta name="theme-color" content="#faf7f5">
+  <title>Ægis Inquiry Wand — Instrument of Attention | Inquiry Institute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f5;
+      --bg2: #fffefc;
+      --ink: #3a2e28;
+      --mist: #9e8e85;
+      --ember: #b85c38;
+      --ember-light: #e8c4b4;
+      --glow: rgba(184, 92, 56, 0.15);
+      --border: rgba(58, 46, 40, 0.08);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      font-family: 'Source Sans 3', system-ui, sans-serif;
+      background: linear-gradient(135deg, #faf7f5 0%, #f5f0eb 50%, #f0eae4 100%);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Fraunces', Georgia, serif; }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(250, 247, 245, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--ember); }
+    nav .org { color: var(--mist); font-weight: 500; font-size: 0.875rem; }
+
+    /* Sections */
+    section {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+    }
+    .hero {
+      padding-top: 7rem;
+      padding-bottom: 4rem;
+      text-align: center;
+    }
+    .hero-image {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 2.5rem;
+      aspect-ratio: 3/4;
+      background: rgba(184, 92, 56, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mist);
+      font-size: 0.875rem;
+    }
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .hero .tagline {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--mist);
+      font-style: italic;
+      margin-bottom: 1.5rem;
+    }
+    .hero .purpose {
+      font-size: 1.05rem;
+      color: var(--mist);
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+
+    h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--ink);
+    }
+    h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin: 1.5rem 0 0.75rem;
+      color: var(--ink);
+    }
+    p { margin-bottom: 1rem; color: var(--mist); }
+    p.lead { font-size: 1.1rem; color: var(--ink); }
+    .ink { color: var(--ink) !important; }
+    .emphasis { font-style: italic; color: var(--ink); font-family: 'Fraunces', Georgia, serif; }
+
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.25rem;
+      color: var(--mist);
+    }
+    li { margin-bottom: 0.5rem; }
+    li::marker { color: var(--ember); }
+
+    /* Feature grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .feature {
+      padding: 1rem;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      text-align: center;
+    }
+    .feature .icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.8;
+    }
+    .feature strong {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+    }
+    .feature span { font-size: 0.8rem; color: var(--mist); }
+
+    /* Principles */
+    .principles {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .principle {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .principle:last-child { border-bottom: none; }
+    .principle .num {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: var(--glow);
+      color: var(--ember);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CTA */
+    .cta {
+      text-align: center;
+      padding: 4rem 1.5rem;
+    }
+    .cta a {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.875rem 2rem;
+      background: var(--ember);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      border-radius: 2rem;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .cta a:hover {
+      background: #9a4a2a;
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--mist);
+      font-size: 0.875rem;
+    }
+    footer a { color: var(--ember); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="inner">
+      <a href="https://inquiryinstitute.github.io/aegis/" class="font-display">Ægis</a>
+      <a href="ring.html" class="org">Ring WebBLE</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-image">
+      <img src="image.png" alt="Ægis Inquiry Wand" onerror="this.style.display='none'; this.parentElement.innerHTML='✦';">
+    </div>
+    <h1 class="font-display">Ægis Inquiry Wand</h1>
+    <p class="tagline">An instrument of attention.</p>
+    <p class="purpose">
+      A child-safe, field-ready exploration instrument that encourages close observation of the natural world, 
+      captures intentional inquiry moments, and interfaces with the Ægis tablet.
+    </p>
+    <p class="ink" style="margin-top: 1rem;"><strong>It is not a toy.</strong></p>
+  </section>
+
+  <section>
+    <h2>Physical World First</h2>
+    <div class="features">
+      <div class="feature">
+        <span class="icon">✦</span>
+        <strong>Capture</strong>
+        <span>Single press</span>
+      </div>
+      <div class="feature">
+        <span class="icon">✦</span>
+        <strong>Observe</strong>
+        <span>Macro lens</span>
+      </div>
+      <div class="feature">
+        <span class="icon">✦</span>
+        <strong>Connect</strong>
+        <span>BLE to tablet</span>
+      </div>
+      <div class="feature">
+        <span class="icon">✦</span>
+        <strong>Offline</strong>
+        <span>50 captures stored</span>
+      </div>
+    </div>
+    <p class="lead">No constant scanning. No menus. One button. Intentional use only.</p>
+  </section>
+
+  <section>
+    <h2>Design Principles</h2>
+    <div class="principles">
+      <div class="principle"><span class="num">1</span><span>Physical world first, digital second</span></div>
+      <div class="principle"><span class="num">2</span><span>No constant scanning</span></div>
+      <div class="principle"><span class="num">3</span><span>Intentional capture via single action</span></div>
+      <div class="principle"><span class="num">4</span><span>Warm, natural materials — walnut, brass</span></div>
+      <div class="principle"><span class="num">5</span><span>Repairable, modular construction</span></div>
+      <div class="principle"><span class="num">6</span><span>No addictive UI loops</span></div>
+      <div class="principle"><span class="num">7</span><span>Quiet by default</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How It Works</h2>
+    <p class="lead">One primary button. No screen. No menu.</p>
+    <ul>
+      <li><strong class="ink">Short press</strong> — Capture image</li>
+      <li><strong class="ink">Long press (2 sec)</strong> — Audio recording</li>
+      <li><strong class="ink">Double press</strong> — Ask question prompt</li>
+    </ul>
+    <p>Soft amber LED feedback. Gentle haptic. Subtle chime from the tablet. No reward sounds. No gamification.</p>
+  </section>
+
+  <section>
+    <h2>Built for the Field</h2>
+    <p>Designed for ages 2–10+ with developmental scaling handled in Ægis — not the wand. Works with the hinged field folio, canvas strap messenger, and magnetized resting dock.</p>
+    <p class="emphasis">Feels like a naturalist tool. A Victorian field instrument. Magical but grounded.</p>
+  </section>
+
+  <section class="cta">
+    <h2>Part of the Ægis Learning System</h2>
+    <p>The wand extends the landscape tablet into physical exploration. Movement becomes part of understanding.</p>
+    <a href="https://inquiryinstitute.github.io/aegis/">Learn about Ægis</a>
+  </section>
+
+  <footer>
+    <p>Ægis Inquiry Wand · Inquiry Institute</p>
+    <p style="margin-top: 0.5rem;"><a href="https://github.com/InquiryInstitute/wand">View on GitHub</a></p>
+  </footer>
+</body>
+</html>
